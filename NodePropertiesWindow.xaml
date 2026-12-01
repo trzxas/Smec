@@ -1,0 +1,165 @@
+﻿<Window x:Class="Smec.NodePropertiesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Smec"
+        xmlns:models="clr-namespace:Smec.Models"
+        mc:Ignorable="d"
+         Title="{Binding Designator, StringFormat='Свойства компонента — {0}'}"
+            Width="420" Height="460"
+            WindowStartupLocation="CenterOwner"
+            ResizeMode="NoResize"
+            Background="#F5F5F5">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0" Padding="10">
+            <!-- ВКЛАДКА 1: ОСНОВНЫЕ ПАРАМЕТРЫ -->
+            <TabItem Header="Основные">
+                <StackPanel>
+                    <!-- Позиционное обозначение -->
+                    <TextBlock Text="Позиционное обозначение (Designator):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding Designator, UpdateSourceTrigger=PropertyChanged}" Padding="4,3" />
+                        <CheckBox Grid.Column="1" Content="Показывать" IsChecked="{Binding ShowDesignator}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </Grid>
+
+                    <!-- Номинал / Значение (показывается, если у элемента есть Value или он поддерживает ввод номинала) -->
+                    <StackPanel x:Name="ValueSection" Margin="0,0,0,10">
+                        <TextBlock Text="Номинал / Частота (например: 10k, 4.7u, 100m, 1M):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" Padding="4,3"
+                                     ToolTip="Поддерживаются приставки: p, n, u, m, k, M, G. Нажмите Tab или Enter для применения." />
+                            <CheckBox Grid.Column="1" Content="Показывать" IsChecked="{Binding ShowValue}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Цвет свечения (показывается только для LED) -->
+                    <StackPanel x:Name="LedColorSection" Visibility="Collapsed" Margin="0,0,0,10">
+                        <TextBlock Text="Цвет свечения светодиода:" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Width="24" Height="24" Background="#FFFF2D2D" Margin="0,0,6,0" Click="OnPresetColorClick" Tag="#FFFF2D2D" ToolTip="Красный" />
+                            <Button Width="24" Height="24" Background="#FF22C55E" Margin="0,0,6,0" Click="OnPresetColorClick" Tag="#FF22C55E" ToolTip="Зелёный" />
+                            <Button Width="24" Height="24" Background="#FFEAB308" Margin="0,0,6,0" Click="OnPresetColorClick" Tag="#FFEAB308" ToolTip="Жёлтый" />
+                            <Button Width="24" Height="24" Background="#FF3B82F6" Margin="0,0,6,0" Click="OnPresetColorClick" Tag="#FF3B82F6" ToolTip="Синий" />
+                            <Button Width="24" Height="24" Background="#FFFFFFFF" Margin="0,0,10,0" Click="OnPresetColorClick" Tag="#FFFFFFFF" ToolTip="Белый" />
+                            <TextBox x:Name="HexColorBox" Width="95" Padding="4,2" VerticalContentAlignment="Center"
+                                     Text="{Binding Model.ActiveColor, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Поворот и зеркалирование -->
+                    <TextBlock Text="Ориентация на схеме:" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Угол:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox Width="75" SelectedValue="{Binding Rotation}" SelectedValuePath="Tag" Margin="0,0,14,0">
+                            <ComboBoxItem Content="0°" Tag="0" />
+                            <ComboBoxItem Content="90°" Tag="90" />
+                            <ComboBoxItem Content="180°" Tag="180" />
+                            <ComboBoxItem Content="270°" Tag="270" />
+                        </ComboBox>
+                        <CheckBox Content="Отразить X" IsChecked="{Binding MirrorX}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <CheckBox Content="Отразить Y" IsChecked="{Binding MirrorY}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Описание -->
+                    <TextBlock Text="Описание / Примечание:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding Model.Description, UpdateSourceTrigger=PropertyChanged}"
+                             Height="55" TextWrapping="Wrap" AcceptsReturn="True" Padding="4" />
+                </StackPanel>
+            </TabItem>
+
+            <!-- ВКЛАДКА 2: ВЫВОДЫ И ИХ ИМЕНА -->
+            <TabItem Header="Выводы (Порты)">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <CheckBox Content="Показывать имена выводов" IsChecked="{Binding ShowPinNames}" Margin="0,0,16,0" />
+                        <CheckBox Content="Показывать номера выводов" IsChecked="{Binding ShowPinNumbers}" />
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Model.Ports}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="All"
+                  HorizontalGridLinesBrush="#E2E2E2"
+                  VerticalGridLinesBrush="#E2E2E2"
+                  RowHeight="26">
+
+                        <DataGrid.Resources>
+                            <!-- Стиль для справочных (нередактируемых) ячеек -->
+                            <Style x:Key="ReadOnlyCellStyle" TargetType="DataGridCell">
+                                <Setter Property="Background" Value="#F4F4F5" />
+                                <Setter Property="Foreground" Value="#6B7280" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Padding" Value="4,0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+
+                            <!-- Стиль для редактируемых ячеек -->
+                            <Style x:Key="EditableCellStyle" TargetType="DataGridCell">
+                                <Setter Property="Background" Value="White" />
+                                <Setter Property="Foreground" Value="#111827" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Cursor" Value="IBeam" />
+                                <Setter Property="ToolTip" Value="Дважды кликните для редактирования имени пина" />
+                            </Style>
+                        </DataGrid.Resources>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding PinNumber}" IsReadOnly="True" Width="40"
+                                    CellStyle="{StaticResource ReadOnlyCellStyle}" />
+
+                            <DataGridTextColumn Header="Имя пина ✎" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="*"
+                                    CellStyle="{StaticResource EditableCellStyle}" />
+
+                            <DataGridTextColumn Header="Режим" Binding="{Binding Mode}" IsReadOnly="True" Width="70"
+                                    CellStyle="{StaticResource ReadOnlyCellStyle}" />
+
+                            <DataGridTextColumn Header="Сторона" Binding="{Binding Side}" IsReadOnly="True" Width="75"
+                                    CellStyle="{StaticResource ReadOnlyCellStyle}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- КНОПКИ ВНИЗУ -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Готово" IsDefault="True" IsCancel="True" Width="85" Padding="6,4" Click="OnCloseClick" />
+        </StackPanel>
+    </Grid>
+</Window>
+

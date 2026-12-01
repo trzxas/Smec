@@ -1,0 +1,604 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:help="clr-namespace:Smec.Helpers" 
+                    xmlns:models="clr-namespace:Smec.Models"
+                    xmlns:vm="clr-namespace:Smec.ViewModels"
+                    xmlns:infra="clr-namespace:Smec.Infrastructure"
+                    xmlns:cc="clr-namespace:Smec.CustomControls"
+                    xmlns:cv="clr-namespace:Smec.Converters"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    
+                    mc:Ignorable="po"
+                    >
+
+    <!--<help:BindingProxy x:Key="VmProxy" Data="{help:WindowDataContextBinding}"/>-->
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <cv:SideEnumToGridConverter x:Key="EnumSideConverter"/>
+    <cv:EnumToBoolConverter x:Key="EnumToBoolConverter" />
+    <cv:ColorToBrushConverter x:Key="ColorToBrushConverter"/>
+    <cv:PassThroughMultiConverter x:Key="PassThroughMultiConverter" />
+
+
+    <!-- 1. Два экземпляра универсального селектора (порядок в файле любой, так как ключи передаются строкой) -->
+    <infra:HybridNodeTemplateSelector x:Key="NodeTemplateSelector"
+                                      TargetMode="FullNode"
+                                      FallbackTemplateKey="NodeTemplate" />
+
+    <infra:HybridNodeTemplateSelector x:Key="BodyTemplateSelector"
+                                      TargetMode="BodyOnly"
+                                      FallbackTemplateKey="DefaultBodyTemplate" />
+
+
+
+
+    <SolidColorBrush x:Key="DefaultBrush" Color="Gray" po:Freeze="True"/>
+    <SolidColorBrush x:Key="LowBrush" Color="Navy" po:Freeze="True"/>
+    <SolidColorBrush x:Key="WeakLowBrush" Color="Blue" po:Freeze="True"/>
+    <SolidColorBrush x:Key="WeakHighBrush" Color="LightPink" po:Freeze="True"/>
+    <SolidColorBrush x:Key="HighBrush" Color="HotPink" po:Freeze="True"/>
+
+    <SolidColorBrush x:Key="NormalBrush" Color="DodgerBlue" po:Freeze="True"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="DarkOrange" po:Freeze="True"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="Red" po:Freeze="True"/>
+
+    <!-- Геометрия стрелки в XAML -->
+    <StreamGeometry x:Key="ArrowGeometry">
+        M 1,1 L 1,18 L 5,14 L 8,21 L 11,20 L 8,13 L 13,13 Z
+    </StreamGeometry>
+
+    <!-- Готовый курсор в ресурсах XAML (можно менять цвета, контур и размер прямо в XAML!) -->
+    <cc:VectorCursor x:Key="GreenArrowCursor"
+                 Geometry="{StaticResource ArrowGeometry}"
+                 Fill="LimeGreen"
+                 Stroke="#003C00"
+                 StrokeThickness="1.2"
+                 Size="24"
+                 HotSpotX="0"
+                 HotSpotY="0" />
+
+
+    <!-- Тонкий прицел с точкой в центре (HotSpot строго в центре 12, 12!) -->
+    <StreamGeometry x:Key="CenterCrosshairGeometry">
+        M 12,2 L 12,8 M 12,16 L 12,22 M 2,12 L 8,12 M 16,12 L 22,12 M 9,12 A 3,3 0 1 1 15,12 A 3,3 0 1 1 9,12
+    </StreamGeometry>
+
+    <cc:VectorCursor x:Key="CenterCrosshairCursor"
+                 Geometry="{StaticResource CenterCrosshairGeometry}"
+                 Fill="Transparent"
+                 Stroke="LimeGreen"
+                 StrokeThickness="1.5"
+                 Size="24"
+                 HotSpotX="12"
+                 HotSpotY="12" />
+
+    <!-- Идеально симметричный прицел 25x25 с центром строго в пикселе (12, 12) -->
+    <StreamGeometry x:Key="CrosshairGeometry">
+        M 12,2 L 12,8 M 12,16 L 12,22 M 2,12 L 8,12 M 16,12 L 22,12 M 9,12 A 3,3 0 1 1 15,12 A 3,3 0 1 1 9,12
+    </StreamGeometry>
+
+    <cc:VectorCursor x:Key="CrosshairCursor"
+                 Geometry="{StaticResource CrosshairGeometry}"
+                 Fill="Transparent"
+                 Stroke="#008F11"
+                 StrokeThickness="1.5"
+                 Size="25"
+                 HotSpotX="12"
+                 HotSpotY="12" />
+
+
+
+    <StreamGeometry x:Key="PlugArrowGeometry">
+        M 1,1 L 1,15 L 4.5,11.5 L 7,17 L 9,16 L 6.5,10.5 L 11,10.5 Z
+    M 11,18 L 15,18 L 15,14 L 20,14
+    M 18.5,14 A 1.5,1.5 0 1 1 21.5,14 A 1.5,1.5 0 1 1 18.5,14
+    </StreamGeometry>
+
+    <cc:VectorCursor x:Key="PlugArrowCursor"
+                 Geometry="{StaticResource PlugArrowGeometry}"
+                 Fill="LimeGreen"
+                 Stroke="#003C00"
+                 StrokeThickness="1.2"
+                 Size="24"
+                 HotSpotX="0"
+                 HotSpotY="0" />
+
+    <StreamGeometry x:Key="PencilGeometry">
+        M 2,22 L 3,16 L 16,3 L 21,8 L 8,21 Z M 14,5 L 19,10
+    </StreamGeometry>
+
+    <cc:VectorCursor x:Key="PencilCursor"
+                 Geometry="{StaticResource PencilGeometry}"
+                 Fill="Gold"
+                 Stroke="Black"
+                 StrokeThickness="1.2"
+                 Size="24"
+                 HotSpotX="2"
+                 HotSpotY="22" />
+
+
+    <!-- Базовый стиль цветов логических уровней для проводов, пинов и узлов Junction -->
+    <Style x:Key="BaseSignalShapeStyle" TargetType="Shape">
+        <Setter Property="Stroke" Value="{StaticResource DefaultBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Low">
+                <Setter Property="Stroke" Value="{StaticResource LowBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="WeakLow">
+                <Setter Property="Stroke" Value="{StaticResource WeakLowBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="WeakHigh">
+                <Setter Property="Stroke" Value="{StaticResource WeakHighBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="High">
+                <Setter Property="Stroke" Value="{StaticResource HighBrush}" />
+            </DataTrigger>
+            <!--<DataTrigger Binding="{Binding State}" Value="Error">
+                <Setter Property="Stroke" Value="{StaticResource ErrorBrush}"/>
+            </DataTrigger>-->
+        </Style.Triggers>
+    </Style>
+
+    <!-- Стиль линии порта -->
+    <Style x:Key="PortLineStyle" TargetType="Shape" BasedOn="{StaticResource BaseSignalShapeStyle}">
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="ToolTip" Value="{Binding Name}"/>
+        <Style.Triggers>
+            <!-- Лёгкая подсветка при простом наведении мыши (до нажатия кнопки) -->
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Canvas}}" Value="True">
+                <Setter Property="StrokeThickness" Value="3"/>
+                <Setter Property="Stroke" Value="{StaticResource NormalBrush}"/>
+            </DataTrigger>
+
+
+            <!-- Подсветка обычного совместимого порта -->
+            <DataTrigger Binding="{Binding HighlightStatus}" Value="Normal">
+                <Setter Property="StrokeThickness" Value="3"/>
+                <Setter Property="Stroke" Value="{StaticResource NormalBrush}"/>
+            </DataTrigger>
+
+            <!-- Предупреждающая подсветка при соединении двух Out-портов -->
+            <DataTrigger Binding="{Binding HighlightStatus}" Value="Warning">
+                <Setter Property="StrokeThickness" Value="3"/>
+                <Setter Property="Stroke" Value="{StaticResource WarningBrush}"/>
+            </DataTrigger>
+
+        </Style.Triggers>
+    </Style>
+
+
+    <!-- Стили для Components -->
+    <Style x:Key="ComponentBodyStyle" TargetType="Path">
+        <Setter Property="Stroke" Value="{StaticResource DefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+
+        <!-- Полупрозрачная заливка корпуса (~70% непрозрачности): слегка приглушает сетку, 
+         оставляет корпус кликабельным по всей площади и позволяет видеть спрятанные под ним провода/детали -->
+        <Setter Property="Fill" Value="#B0FFFFFF" />
+
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="Stroke" Value="DodgerBlue" />
+                <Setter Property="StrokeThickness" Value="1.8" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsFilled}" Value="False">
+                <Setter Property="Fill" Value="{x:Null}" />
+            </DataTrigger>
+            <!-- Подсветка активного элемента (LED, лампа, индикатор и т.д.) -->
+            <DataTrigger Binding="{Binding Model.IsActive}" Value="True">
+                <Setter Property="Fill" Value="{Binding Model.ActiveColor, 
+                            Converter={StaticResource ColorToBrushConverter}}"  />
+                <!--Для тестирования, всегда красный-->
+                <!--<Setter Property="Fill" Value="#FF2D2D"/>-->
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 2. Стандартный векторный корпус (для всех обычных деталей) -->
+    <DataTemplate x:Key="DefaultBodyTemplate" DataType="{x:Type vm:NodeVm}">
+        <Path Data="{Binding BodyGeometry}" Style="{StaticResource ComponentBodyStyle}" />
+    </DataTemplate>
+
+    <!-- 3. Основной шаблон компонента на рабочем холсте (корень в центре (0, 0)) -->
+    <DataTemplate x:Key="NodeTemplate" DataType="{x:Type vm:NodeVm}">
+        <Canvas>
+            <!-- СЛОЙ А: Вращаемая часть (HitBox, Корпус/Кастомное тело и Пины) -->
+            <Canvas x:Name="RotatableGraphics" RenderTransform="{Binding GraphicsTransform}">
+
+                <!-- Невидимая зона захвата мышкой (HitBox) -->
+                <Rectangle Canvas.Left="{Binding HitBoxX}" Canvas.Top="{Binding HitBoxY}"
+                   Width="{Binding HitBoxWidth}" Height="{Binding HitBoxHeight}"
+                   Fill="Transparent" />
+
+                <!-- Отображение корпуса (стандартный Path или кастомный WPF DataTemplate) -->
+                <ContentControl Content="{Binding}"
+                        ContentTemplateSelector="{StaticResource BodyTemplateSelector}" />
+
+                <!-- Пины компонента (всегда поверх корпуса и HitBox) -->
+                <ItemsControl ItemsSource="{Binding Pins}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Canvas Background="Transparent">
+
+                                <!-- Основная линия вывода -->
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}" X2="{Binding X2}" Y2="{Binding Y2}"
+                                Style="{StaticResource PortLineStyle}" />
+
+                                <!-- Декоратор (кружок инверсии, слэш или стрелка CLK) -->
+                                <Path Data="{Binding DecoratorGeometry}"
+                                    Style="{StaticResource PortLineStyle}"
+                                    IsHitTestVisible="False" />
+
+                                <!-- Невидимая зона захвата 8x8 px строго по центру кончика пина (X2, Y2) -->
+                                <Ellipse Canvas.Left="{Binding X2}" Canvas.Top="{Binding Y2}"
+                                        Width="8" Height="8" Margin="-4,-4,0,0"
+                                        Fill="Transparent" />
+                            </Canvas>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Canvas>
+
+            <!-- СЛОЙ Б: Неповорачиваемые надписи (знак функции, Designator, Value, названия и номера пинов) -->
+            <Canvas x:Name="NonRotatableLabels">
+
+                <!-- Знак функции ("≥1", "&", "=1", "G", "?") -->
+                <Border Canvas.Left="{Binding FuncBoxX}" Canvas.Top="{Binding FuncBoxY}"
+                Width="{Binding FuncBoxWidth}" Height="{Binding FuncBoxHeight}"
+                ClipToBounds="False"
+                Visibility="{Binding HasFunctionText, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding FunctionText}"
+                       FontSize="{Binding FunctionFontSize}"
+                       Foreground="{StaticResource DefaultBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="{Binding FunctionVerticalAlignment}"
+                       TextAlignment="Center" />
+                </Border>
+
+                <!-- Позиционное обозначение (D1, R1) -->
+                <TextBlock Text="{Binding Designator}"
+                   Canvas.Left="{Binding DesignatorOffsetX}"
+                   Canvas.Top="{Binding DesignatorOffsetY}"
+                   Visibility="{Binding ShowDesignator, Converter={StaticResource BoolToVis}}"
+                   FontFamily="Consolas" FontSize="10" Foreground="DarkBlue" />
+
+                <!-- Номинал / Значение (10 Гц, 10k) -->
+                <TextBlock Text="{Binding Value}"
+                   Canvas.Left="{Binding ValueOffsetX}"
+                   Canvas.Top="{Binding ValueOffsetY}"
+                   Visibility="{Binding ShowValue, Converter={StaticResource BoolToVis}}"
+                   FontFamily="Consolas" FontSize="8" Foreground="Black" />
+
+                <!-- Названия и номера пинов (не переворачиваются при повороте и отражении) -->
+                <ItemsControl ItemsSource="{Binding Pins}" IsHitTestVisible="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Canvas>
+                                <!-- Имя пина внутри корпуса (D, C, Q, IN, OUT) -->
+                                <TextBlock Text="{Binding Name}" Width="24" TextAlignment="{Binding NameAlignment}"
+                                       Canvas.Left="{Binding NameScreenX}"
+                                       Canvas.Top="{Binding NameScreenY}"
+                                       Visibility="{Binding IsNameVisible, Converter={StaticResource BoolToVis}}"
+                                       FontFamily="Consolas" FontSize="8" Foreground="#222222" />
+
+                                <!-- Номер вывода снаружи корпуса (1, 2, 3) -->
+                                <TextBlock Text="{Binding Number}"
+                                       Canvas.Left="{Binding NumberScreenX}"
+                                       Canvas.Top="{Binding NumberScreenY}"
+                                       Visibility="{Binding IsNumberVisible, Converter={StaticResource BoolToVis}}"
+                                       FontFamily="Consolas" FontSize="8" Foreground="#555555" />
+                            </Canvas>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Canvas>
+        </Canvas>
+    </DataTemplate>
+
+    <!-- Единое меню для всех нод, через Tag и пример одного пункта меню с BindingProxy-->
+    <ContextMenu x:Key="NodeContextMenu">
+        <ContextMenu.Resources>
+            <Style TargetType="Image">
+                <Setter Property="Width" Value="10"/>
+                <Setter Property="Height" Value="10"/>
+            </Style>
+        </ContextMenu.Resources>
+
+        <MenuItem Header="Повернуть по часовой (90°)" InputGestureText="R"
+   Command="{Binding PlacementTarget.Tag.DataContext.RotateNodesCWCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+
+        <MenuItem Header="Повернуть против часовой (-90°)" InputGestureText="Shift+R"
+   Command="{Binding PlacementTarget.Tag.DataContext.RotateNodesCCWCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+
+        <Separator />
+
+        <MenuItem Header="Отразить по горизонтали" InputGestureText="X"
+   Command="{Binding PlacementTarget.Tag.DataContext.MirrorNodesXCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+
+        <MenuItem Header="Отразить по вертикали" InputGestureText="Y"
+   Command="{Binding PlacementTarget.Tag.DataContext.MirrorNodesYCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+
+        <Separator />
+
+        <MenuItem Header="Клонировать"
+   Command="{Binding PlacementTarget.Tag.DataContext.CloneNodeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.Icon>
+                <Image Source="/Img/copy_16.png"/>
+            </MenuItem.Icon>
+        </MenuItem>
+
+        <MenuItem Header="Удалить"
+   Command="{Binding PlacementTarget.Tag.DataContext.RemoveNodeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.Icon>
+                <Image Source="/Img/delete_16.png"/>
+            </MenuItem.Icon>
+        </MenuItem>
+
+        <Separator/>
+
+        <MenuItem Header="Свойства..."
+   Command="{Binding PlacementTarget.Tag.DataContext.NodePropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+   CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.Icon>
+                <Image Source="/Img/properties.png"/>
+            </MenuItem.Icon>
+        </MenuItem>
+
+    </ContextMenu>
+
+
+    <!-- 4. Строка элемента в списке StockListBox -->
+    <DataTemplate x:Key="StockNodeTemplate" DataType="{x:Type vm:NodeVm}">
+        <TextBlock Text="{Binding Model.CategoryName}"
+               ToolTip="{Binding Model.Description}"
+               HorizontalAlignment="Center"
+               Margin="4" />
+    </DataTemplate>
+
+    <!-- 5. Крупное превью выбранного элемента сверху в боковой панели -->
+    <DataTemplate x:Key="StockNodeIcon" DataType="{x:Type vm:NodeVm}">
+        <Border Name="MainStockControl" Background="Transparent" KeyboardNavigation.TabNavigation="None"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom">
+            <StackPanel>
+                <!-- Контейнер с точными габаритами детали и сдвигом центра (0, 0) в середину для Viewbox -->
+                <!-- Отступ сверху 14 px, чтобы Designator над корпусом полностью помещался в Viewbox -->
+                <Canvas Width="{Binding TotalWidth}" Height="{Binding TotalHeight}" 
+                        Margin="0,14,0,0" 
+                        HorizontalAlignment="Center">
+                    <ContentControl Canvas.Left="{Binding HalfWidth}"
+                                Canvas.Top="{Binding HalfHeight}"
+                                Content="{Binding}"
+                                ContentTemplateSelector="{StaticResource NodeTemplateSelector}" />
+                </Canvas>
+
+                <TextBlock Text="{Binding Model.CategoryName}"
+                       ToolTip="{Binding Model.Description}"
+                       FontSize="8"
+                       HorizontalAlignment="Center"
+                       Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    
+    <!-- Стиль линии связи -->
+    <Style x:Key="LinkStyle" TargetType="Polyline" BasedOn="{StaticResource BaseSignalShapeStyle}">
+        <Setter Property="Stroke" Value="{StaticResource DefaultBrush}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="ToolTip" Value="{Binding Name}"/>
+        <Style.Triggers>
+
+            <!-- 1. Цвета логических уровней (свойство Link.State) -->
+            <!--Заданы в базовом стиле-->
+
+            <!-- 2. Отключение подсветки уровней (привязано к HighlightLinks в SysViewModel через общий ScrollViewer) -->
+            <DataTrigger Binding="{Binding DataContext.HighlightLinks, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="False">
+                <Setter Property="Stroke" Value="{StaticResource DefaultBrush}"/>
+                <Setter Property="StrokeThickness" Value="1"/>
+            </DataTrigger>
+
+            <!-- 3. Короткое замыкание -->
+            <DataTrigger Binding="{Binding LinkStatus}" Value="Error">
+                <Setter Property="Stroke" Value="{StaticResource ErrorBrush}"/>
+                <Setter Property="StrokeThickness" Value="2"/>
+            </DataTrigger>
+
+            <!-- 4. Логически отключенная связь (используется также для временного PendingLink) -->
+            <DataTrigger Binding="{Binding Activity}" Value="False">
+                <Setter Property="Stroke" Value="{StaticResource DefaultBrush}"/>
+                <Setter Property="StrokeDashArray" Value="2 2"/>
+                <Setter Property="Opacity" Value="0.6"/>
+            </DataTrigger>
+
+            <!-- 5. Выделенная связь (в самом конце, чтобы гарантированно перекрывать цвет и толщину) -->
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="Stroke" Value="DodgerBlue"/>
+                <Setter Property="StrokeThickness" Value="3"/>
+                <Setter Property="StrokeStartLineCap" Value="Round"/>
+                <Setter Property="StrokeEndLineCap" Value="Round"/>
+            </DataTrigger>
+
+        </Style.Triggers>
+    </Style>
+
+    <!-- Базовый визуальный вид ручек сдвига проводов -->
+    <Style x:Key="BaseLinkThumbStyle" TargetType="cc:LinkSegmentThumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Rectangle Fill="White"
+                           Stroke="DodgerBlue"
+                           StrokeThickness="1.2"
+                           RadiusX="1.5"
+                           RadiusY="1.5" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Шаблон связи -->
+    <DataTemplate x:Key="LinkTemplate" DataType="{x:Type vm:LinkVm}">
+        <Canvas>
+            <!-- 1. Невидимая широкая зона клика (10px), чтобы легко попадать мышью по проводу -->
+            <Polyline Points="{Binding ScreenPoints}"
+                  Stroke="Transparent"
+                  StrokeThickness="10"
+                  StrokeLineJoin="Miter"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" />
+
+            <!-- 2. Видимая линия связи -->
+            <Polyline Points="{Binding ScreenPoints}"
+                  Style="{StaticResource LinkStyle}"
+                  IsHitTestVisible="False"
+                  StrokeLineJoin="Miter"
+                  Tag="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+
+            <!-- 3. Динамический список ручек сдвига сегментов -->
+            <ItemsControl ItemsSource="{Binding Handles}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:LinkHandleVm}">
+                        <cc:LinkSegmentThumb>
+                            <cc:LinkSegmentThumb.Style>
+                                <Style TargetType="cc:LinkSegmentThumb" BasedOn="{StaticResource BaseLinkThumbStyle}">
+                                    <Setter Property="Width" Value="6" />
+                                    <Setter Property="Height" Value="10" />
+                                    <Setter Property="Margin" Value="-3,-5,0,0" />
+                                    <Setter Property="Cursor" Value="SizeWE" />
+                                    <Setter Property="ToolTip" Value="Перетащите влево/вправо для сдвига участка" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHorizontal}" Value="True">
+                                            <Setter Property="Width" Value="10" />
+                                            <Setter Property="Height" Value="6" />
+                                            <Setter Property="Margin" Value="-5,-3,0,0" />
+                                            <Setter Property="Cursor" Value="SizeNS" />
+                                            <Setter Property="ToolTip" Value="Перетащите вверх/вниз для сдвига участка" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </cc:LinkSegmentThumb.Style>
+                        </cc:LinkSegmentThumb>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Canvas>
+    </DataTemplate>
+    <!-- контекстное меню Линка -->
+    <ContextMenu x:Key="LinkContextMenu">
+        <MenuItem Command="{Binding PlacementTarget.Tag.DataContext.ToggleLinksActivityCommand, 
+            RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.CommandParameter>
+                <MultiBinding Converter="{StaticResource PassThroughMultiConverter}">
+                    <Binding Path="PlacementTarget.Tag.SelectedItems" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                    <Binding Path="PlacementTarget.DataContext" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                </MultiBinding>
+            </MenuItem.CommandParameter>
+            <MenuItem.Style>
+                <Style TargetType="MenuItem">
+                    <Setter Property="Header" Value="Отключить связь"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding PlacementTarget.DataContext.Activity, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="False">
+                            <Setter Property="Header" Value="Включить связь"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </MenuItem.Style>
+        </MenuItem>
+
+        <Separator/>
+
+        <!-- Прямая линия -->
+        <MenuItem Header="Прямая линия"
+          IsChecked="{Binding PlacementTarget.DataContext.RoutingMode, RelativeSource={RelativeSource AncestorType=ContextMenu}, Mode=OneWay, 
+            Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static models:LinkRoutingMode.Direct}}"
+          Command="{Binding PlacementTarget.Tag.DataContext.SetLinksRoutingModeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.CommandParameter>
+                <MultiBinding Converter="{StaticResource PassThroughMultiConverter}">
+                    <Binding Path="PlacementTarget.Tag.SelectedItems" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                    <Binding Source="{x:Static models:LinkRoutingMode.Direct}" />
+                </MultiBinding>
+            </MenuItem.CommandParameter>
+        </MenuItem>
+
+        <!-- Ортогональная (90°) -->
+        <MenuItem Header="Ортогональная (90°)"
+          IsChecked="{Binding PlacementTarget.DataContext.RoutingMode, RelativeSource={RelativeSource AncestorType=ContextMenu}, Mode=OneWay, 
+            Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static models:LinkRoutingMode.Orthogonal}}"
+          Command="{Binding PlacementTarget.Tag.DataContext.SetLinksRoutingModeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.CommandParameter>
+                <MultiBinding Converter="{StaticResource PassThroughMultiConverter}">
+                    <Binding Path="PlacementTarget.Tag.SelectedItems" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                    <Binding Source="{x:Static models:LinkRoutingMode.Orthogonal}" />
+                </MultiBinding>
+            </MenuItem.CommandParameter>
+        </MenuItem>
+
+        <!-- Со скосами (45°) -->
+        <MenuItem Header="Со скосами (45°)"
+          IsChecked="{Binding PlacementTarget.DataContext.RoutingMode, RelativeSource={RelativeSource AncestorType=ContextMenu}, Mode=OneWay, 
+            Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static models:LinkRoutingMode.Diagonal}}"
+          Command="{Binding PlacementTarget.Tag.DataContext.SetLinksRoutingModeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.CommandParameter>
+                <MultiBinding Converter="{StaticResource PassThroughMultiConverter}">
+                    <Binding Path="PlacementTarget.Tag.SelectedItems" RelativeSource="{RelativeSource AncestorType=ContextMenu}" />
+                    <Binding Source="{x:Static models:LinkRoutingMode.Diagonal}" />
+                </MultiBinding>
+            </MenuItem.CommandParameter>
+        </MenuItem>
+
+        <Separator />
+
+        <MenuItem Header="Сбросить сдвиг сегментов"
+          Command="{Binding PlacementTarget.Tag.DataContext.ResetLinkOffsetsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+          CommandParameter="{Binding PlacementTarget.Tag.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+
+        <Separator/>
+
+        <MenuItem Header="Удалить" InputGestureText="Del"
+      Command="{Binding PlacementTarget.Tag.DataContext.DeleteLinksCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+      CommandParameter="{Binding PlacementTarget.Tag.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+        
+        <Separator />
+        <MenuItem Header="Свойства..."
+          Command="{Binding PlacementTarget.Tag.DataContext.LinkPropertiesCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+          CommandParameter="{Binding PlacementTarget.Tag.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.Icon>
+                <Image Source="/Img/properties.png" />
+            </MenuItem.Icon>
+        </MenuItem>
+    </ContextMenu>
+
+</ResourceDictionary>
